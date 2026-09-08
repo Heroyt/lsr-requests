@@ -25,3 +25,4 @@ Temporary Items
 build
 .phpunit.cache
 temp
+/.php-cs-fixer.cache
