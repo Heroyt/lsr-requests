@@ -8,8 +8,8 @@ declare(strict_types=1);
 namespace Lsr\Core\Requests;
 
 use InvalidArgumentException;
-use JsonException;
 use Lsr\Enums\RequestMethod;
+use Lsr\Exceptions\DispatchBreakException;
 use Lsr\Interfaces\RequestInterface;
 use Lsr\Interfaces\RouteInterface;
 use Nyholm\Psr7\ServerRequest;
@@ -17,6 +17,8 @@ use Psr\Http\Message\ServerRequestInterface as Psr7RequestInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UploadedFileInterface;
 use Psr\Http\Message\UriInterface;
+use Symfony\Component\Serializer\Encoder\JsonEncoder;
+use Symfony\Component\Serializer\Serializer;
 
 /**
  * PSR-7 request decorator class.
@@ -52,13 +54,13 @@ class Request implements RequestInterface
     /**
      * @param string                      $method
      * @param string|UriInterface         $uri
-     * @param array<string,string>        $headers
+     * @param array<string,string|string[]> $headers
      * @param string|StreamInterface|null $body
      * @param string                      $version
      * @param array<string,mixed>         $serverParams
      *
      * @return self
-     * @throws JsonException
+     * @throws DispatchBreakException
      */
     public static function create(
         string                      $method = 'GET',
@@ -68,7 +70,7 @@ class Request implements RequestInterface
         string                      $version = '1.1',
         array                       $serverParams = [],
     ): self {
-        return RequestFactory::fromPsrRequest(
+        return new RequestFactory(new Serializer([], [new JsonEncoder()]))->fromPsrRequest(
             new ServerRequest(
                 $method,
                 $uri,
@@ -287,7 +289,7 @@ class Request implements RequestInterface
 
     /**
      * @inheritDoc
-     * @return array<string,mixed>
+     * @return array<array-key,mixed>
      */
     public function jsonSerialize(): array {
         $vars = get_object_vars($this);
