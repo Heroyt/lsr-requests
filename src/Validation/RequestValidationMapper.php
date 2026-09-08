@@ -120,7 +120,6 @@ class RequestValidationMapper
             $validationErrorCount = count($exceptions);
             if ($validationErrorCount === 1) {
                 $outcome = RequestMappingEvent::INVALID;
-                assert(isset($exceptions[0]));
                 throw $exceptions[0];
             }
 
