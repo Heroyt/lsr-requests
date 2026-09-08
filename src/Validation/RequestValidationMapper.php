@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Lsr\Core\Requests\Validation;
 
-use Lsr\Core\Requests\Request;
 use Lsr\Core\Requests\Lifecycle\RequestMappingEvent;
 use Lsr\Core\Requests\Lifecycle\RequestMappingLifecycleHookInterface;
+use Lsr\Core\Requests\Request;
 use Lsr\ObjectValidation\Exceptions\ValidationException;
 use Lsr\ObjectValidation\Exceptions\ValidationMultiException;
 use Lsr\ObjectValidation\Validator;
 use Lsr\Serializer\Mapper;
+use RuntimeException;
 use Symfony\Component\Serializer\Exception\ExceptionInterface;
 use Throwable;
 
@@ -24,14 +25,12 @@ class RequestValidationMapper
     ) {
     }
 
-    public function setRequest(Request $request): RequestValidationMapper
-    {
+    public function setRequest(Request $request): RequestValidationMapper {
         $this->request = $request;
         return $this;
     }
 
-    public function setLifecycleHook(RequestMappingLifecycleHookInterface $hook): static
-    {
+    public function setLifecycleHook(RequestMappingLifecycleHookInterface $hook): static {
         $this->lifecycleHook = $hook;
         return $this;
     }
@@ -46,10 +45,9 @@ class RequestValidationMapper
      * @throws ValidationException On validation
      * @throws ExceptionInterface On denormalization
      */
-    public function mapBodyToObject(string $class): object
-    {
-        if (!isset($this->request)) {
-            throw new \RuntimeException('Request is not set - call setRequest() before mapping');
+    public function mapBodyToObject(string $class): object {
+        if ( ! isset($this->request)) {
+            throw new RuntimeException('Request is not set - call setRequest() before mapping');
         }
         return $this->mapDataToObject(
             $this->request->getParsedBody(),
@@ -67,10 +65,9 @@ class RequestValidationMapper
      * @throws ValidationException On validation
      * @throws ExceptionInterface On denormalization
      */
-    public function mapQueryToObject(string $class): object
-    {
-        if (!isset($this->request)) {
-            throw new \RuntimeException('Request is not set - call setRequest() before mapping');
+    public function mapQueryToObject(string $class): object {
+        if ( ! isset($this->request)) {
+            throw new RuntimeException('Request is not set - call setRequest() before mapping');
         }
         return $this->mapDataToObject(
             $this->request->getQueryParams(),
@@ -88,8 +85,7 @@ class RequestValidationMapper
      * @throws ValidationException On validation
      * @throws ExceptionInterface On denormalization
      */
-    private function mapDataToObject(mixed $data, string $class, string $source): object
-    {
+    private function mapDataToObject(mixed $data, string $class, string $source): object {
         $startedAt = hrtime(true);
         $outcome = RequestMappingEvent::ERROR;
         $validationErrorCount = 0;
@@ -101,8 +97,8 @@ class RequestValidationMapper
                 $data,
                 $class,
                 [
-                    'disable_type_enforcement' => true
-                ]
+                    'disable_type_enforcement' => true,
+                ],
             );
 
             $exceptions = [];
@@ -147,13 +143,12 @@ class RequestValidationMapper
                     (hrtime(true) - $startedAt) / 1_000_000_000,
                     $validationErrorCount,
                     $errorType,
-                )
+                ),
             );
         }
     }
 
-    private function recordLifecycle(RequestMappingEvent $event): void
-    {
+    private function recordLifecycle(RequestMappingEvent $event): void {
         try {
             $this->lifecycleHook?->record($event);
         } catch (Throwable) {

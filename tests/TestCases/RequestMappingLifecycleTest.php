@@ -23,8 +23,7 @@ use Symfony\Component\Serializer\Serializer;
 
 final class RequestMappingLifecycleTest extends TestCase
 {
-    public function testReportsSuccessfulBodyMappingWithoutPayload(): void
-    {
+    public function test_reports_successful_body_mapping_without_payload(): void {
         $hook = new RecordingRequestMappingHook();
         $mapper = $this->mapper($hook, ['name' => 'Jane Doe', 'age' => 28, 'tags' => []]);
 
@@ -37,8 +36,7 @@ final class RequestMappingLifecycleTest extends TestCase
         self::assertSame(0, $hook->events[0]->validationErrorCount);
     }
 
-    public function testReportsValidationFailureWithoutPayloadFields(): void
-    {
+    public function test_reports_validation_failure_without_payload_fields(): void {
         $hook = new RecordingRequestMappingHook();
         $mapper = $this->mapper($hook, ['name' => '', 'age' => 28, 'tags' => []]);
 
@@ -52,8 +50,7 @@ final class RequestMappingLifecycleTest extends TestCase
         }
     }
 
-    public function testMappingWithoutLifecycleHookRemainsSupported(): void
-    {
+    public function test_mapping_without_lifecycle_hook_remains_supported(): void {
         $mapper = $this->mapper(null, ['name' => 'Jane Doe', 'age' => 28, 'tags' => []]);
 
         $object = $mapper->mapBodyToObject(MockRequestObj::class);
@@ -63,8 +60,7 @@ final class RequestMappingLifecycleTest extends TestCase
     }
 
     /** @param array<string, mixed> $body */
-    private function mapper(?RecordingRequestMappingHook $hook, array $body): RequestValidationMapper
-    {
+    private function mapper(?RecordingRequestMappingHook $hook, array $body): RequestValidationMapper {
         $request = new Request(
             (new ServerRequest('POST', '/'))->withParsedBody($body),
         );
@@ -77,8 +73,8 @@ final class RequestMappingLifecycleTest extends TestCase
                     new BackedEnumNormalizer(),
                     new JsonSerializableNormalizer(),
                     new ObjectNormalizer(propertyTypeExtractor: new ReflectionExtractor()),
-                ])
-            )
+                ]),
+            ),
         );
         if ($hook !== null) {
             $mapper->setLifecycleHook($hook);

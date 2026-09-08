@@ -12,8 +12,7 @@ final class RecordingRequestMappingHook implements RequestMappingLifecycleHookIn
     /** @var list<RequestMappingEvent> */
     public array $events = [];
 
-    public function record(RequestMappingEvent $event): void
-    {
+    public function record(RequestMappingEvent $event): void {
         $this->events[] = $event;
     }
 }

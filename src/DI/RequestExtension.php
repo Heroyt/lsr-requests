@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Lsr\Core\Requests\DI;
@@ -21,35 +22,32 @@ use Psr\Http\Message\StreamFactoryInterface;
  */
 class RequestExtension extends CompilerExtension
 {
-
-    public function getConfigSchema(): Nette\Schema\Schema
-    {
+    public function getConfigSchema(): Nette\Schema\Schema {
         return Nette\Schema\Expect::structure(
             [
                 'requestFactory' => Nette\Schema\Expect::string(
-                    RequestFactory::class
+                    RequestFactory::class,
                 )->assert(
-                    fn($value) => class_exists($value) && is_a($value, RequestFactoryInterface::class, true),
+                    fn ($value) => class_exists($value) && is_a($value, RequestFactoryInterface::class, true),
                     'Request factory must be a valid class that implements ' . RequestFactoryInterface::class,
                 ),
                 'responseFactory' => Nette\Schema\Expect::string(
-                    ResponseFactory::class
+                    ResponseFactory::class,
                 )->assert(
-                    fn($value) => class_exists($value) && is_a($value, ResponseFactoryInterface::class, true),
+                    fn ($value) => class_exists($value) && is_a($value, ResponseFactoryInterface::class, true),
                     'Response factory must be a valid class that implements ' . ResponseFactoryInterface::class,
                 ),
                 'streamFactory' => Nette\Schema\Expect::string(
-                    StreamFactory::class
+                    StreamFactory::class,
                 )->assert(
-                    fn($value) => class_exists($value) && is_a($value, StreamFactoryInterface::class, true),
+                    fn ($value) => class_exists($value) && is_a($value, StreamFactoryInterface::class, true),
                     'Response factory must be a valid class that implements ' . StreamFactoryInterface::class,
                 ),
-            ]
+            ],
         );
     }
 
-    public function loadConfiguration(): void
-    {
+    public function loadConfiguration(): void {
         $builder = $this->getContainerBuilder();
 
         $streamFactory = $builder->addDefinition($this->prefix('streamFactory'))
@@ -72,7 +70,7 @@ class RequestExtension extends CompilerExtension
             '\Lsr\Exceptions\DispatchBreakException::setResponseFactory($this->getService(?));',
             [
                 $responseFactory->getName(),
-            ]
+            ],
         );
     }
 
