@@ -7,6 +7,7 @@ namespace TestCases;
 use Generator;
 use Lsr\Core\Requests\Request;
 use Lsr\Enums\RequestMethod;
+use Lsr\Exceptions\DispatchBreakException;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\UploadedFile;
 use Nyholm\Psr7\Uri;
@@ -18,6 +19,36 @@ use Psr\Http\Message\ServerRequestInterface;
 class RequestTest extends TestCase
 {
     private static ServerRequestCreator $creator;
+
+    public function test_static_creation_parses_json_and_preserves_the_request(): void {
+        $body = '{"name":"Jane","tags":["one","two"]}';
+        $request = Request::create(
+            'POST',
+            '/users?page=2',
+            ['Content-Type' => 'application/json; charset=utf-8', 'X-Trace' => ['first', 'second']],
+            $body,
+            '2',
+            ['REMOTE_ADDR' => '127.0.0.1'],
+        );
+
+        self::assertSame(['name' => 'Jane', 'tags' => ['one', 'two']], $request->getParsedBody());
+        self::assertSame(['page' => '2'], $request->getQueryParams());
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame('/users', $request->getUri()->getPath());
+        self::assertSame(['first', 'second'], $request->getHeader('X-Trace'));
+        self::assertSame('2', $request->getProtocolVersion());
+        self::assertSame('127.0.0.1', $request->getIp());
+        self::assertSame($body, $request->getBody()->getContents());
+    }
+
+    public function test_static_creation_rejects_malformed_json_as_a_bad_request(): void {
+        try {
+            Request::create('POST', '/', ['Content-Type' => 'application/json'], '{invalid');
+            self::fail('Malformed JSON must not produce a request.');
+        } catch (DispatchBreakException $exception) {
+            self::assertSame(400, $exception->response->getStatusCode());
+        }
+    }
 
     public static function getDummyRequests(): Generator {
         $creator = self::getRequestCreator();
