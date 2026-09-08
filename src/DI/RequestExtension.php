@@ -28,19 +28,19 @@ class RequestExtension extends CompilerExtension
                 'requestFactory' => Nette\Schema\Expect::string(
                     RequestFactory::class,
                 )->assert(
-                    fn ($value) => class_exists($value) && is_a($value, RequestFactoryInterface::class, true),
+                    static fn (mixed $value): bool => is_string($value) && class_exists($value) && is_a($value, RequestFactoryInterface::class, true),
                     'Request factory must be a valid class that implements ' . RequestFactoryInterface::class,
                 ),
                 'responseFactory' => Nette\Schema\Expect::string(
                     ResponseFactory::class,
                 )->assert(
-                    fn ($value) => class_exists($value) && is_a($value, ResponseFactoryInterface::class, true),
+                    static fn (mixed $value): bool => is_string($value) && class_exists($value) && is_a($value, ResponseFactoryInterface::class, true),
                     'Response factory must be a valid class that implements ' . ResponseFactoryInterface::class,
                 ),
                 'streamFactory' => Nette\Schema\Expect::string(
                     StreamFactory::class,
                 )->assert(
-                    fn ($value) => class_exists($value) && is_a($value, StreamFactoryInterface::class, true),
+                    static fn (mixed $value): bool => is_string($value) && class_exists($value) && is_a($value, StreamFactoryInterface::class, true),
                     'Response factory must be a valid class that implements ' . StreamFactoryInterface::class,
                 ),
             ],
@@ -53,18 +53,18 @@ class RequestExtension extends CompilerExtension
         $streamFactory = $builder->addDefinition($this->prefix('streamFactory'))
             ->setFactory($this->config->streamFactory)
             ->setAutowired()
-            ->setTags(['lsr', 'request']);
+            ->setTags(['lsr' => true, 'request' => true]);
 
         $requestFactory = $builder->addDefinition($this->prefix('requestFactory'))
             ->setFactory($this->config->requestFactory)
             ->setAutowired()
-            ->setTags(['lsr', 'request']);
+            ->setTags(['lsr' => true, 'request' => true]);
 
         $responseFactory = $builder->addDefinition($this->prefix('responseFactory'))
             ->setFactory($this->config->responseFactory)
             ->setArgument('streamFactory', $streamFactory)
             ->setAutowired()
-            ->setTags(['lsr', 'request']);
+            ->setTags(['lsr' => true, 'request' => true]);
 
         $this->initialization->addBody(
             '\Lsr\Exceptions\DispatchBreakException::setResponseFactory($this->getService(?));',
