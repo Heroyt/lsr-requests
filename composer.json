@@ -21,7 +21,8 @@
     "phpunit/phpunit": "^12",
     "phpstan/phpstan": "^2",
     "squizlabs/php_codesniffer": "^4",
-    "nette/di": "^3.2"
+    "nette/di": "^3.2",
+    "lsr/serializer": "^0.3"
   },
   "autoload": {
     "psr-4": {
