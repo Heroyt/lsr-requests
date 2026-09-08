@@ -29,7 +29,7 @@ final readonly class ResponseFactory implements ResponseFactoryInterface, LsrRes
         string  $version = '1.1',
         ?string $reason = null,
     ): ResponseInterface {
-        return $this->createResponse(
+        return $this->createFullResponse(
             $code,
             $headers,
             $this->createStream($this->serializer->serialize($data, 'json')),

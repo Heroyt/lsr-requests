@@ -63,7 +63,7 @@ readonly class Response implements ResponseInterface
 
     /**
      * @param int                                  $status  Status code
-     * @param array<string,string>                 $headers Response headers
+     * @param array<string,string|string[]>        $headers Response headers
      * @param string|resource|StreamInterface|null $body    Response body
      * @param string                               $version Protocol version
      * @param string|null                          $reason  Reason phrase (when empty a default will be used based on the status code)
