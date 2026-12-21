@@ -35,7 +35,7 @@ readonly class ErrorResponse implements JsonSerializable
                     'trace',
                     type   : 'array',
                     items  : new OA\Items(type: 'object'),
-                    example: [['file' => 'index.php', 'line' => 1, 'function' => 'abc', 'args' => ['Argument value']]],
+                    example: [['file' => 'index.php', 'line' => 1, 'function' => 'abc']],
                 ),
             ],
             type      : 'object',
@@ -55,7 +55,7 @@ readonly class ErrorResponse implements JsonSerializable
      *     exception?:array{
      *        message:string,
      *        code:int|string,
-     *        trace:list<array{function: string, line?: int, file?: string, class?: class-string, type?: string, args?: array<mixed>, object?: object}>},
+     *        trace:list<array{function: string, line?: int, file?: string, class?: class-string, type?: string}>},
      *        sql?:string
      *     }
      * }
@@ -75,10 +75,17 @@ readonly class ErrorResponse implements JsonSerializable
         }
 
         if (isset($this->exception)) {
+            // The frame arguments are left out: they hold the objects the frames were called with (controllers, the
+            // application, ...), serializing those can recurse without end and they can leak secrets.
+            $trace = [];
+            foreach ($this->exception->getTrace() as $frame) {
+                unset($frame['args']);
+                $trace[] = $frame;
+            }
             $error['exception'] = [
                 'message' => $this->exception->getMessage(),
                 'code'    => $this->exception->getCode(),
-                'trace'   => $this->exception->getTrace(),
+                'trace'   => $trace,
             ];
             if (method_exists($this->exception, 'getSql')) {
                 $error['sql'] = $this->exception->getSql();
