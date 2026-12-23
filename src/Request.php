@@ -143,26 +143,16 @@ class Request implements RequestInterface, \Psr\Http\Message\RequestInterface
 	 * @return void
 	 */
 	protected function parseStringQuery(string $query) : void {
-		$url = parse_url($query);
-		$filePath = urldecode(ROOT.substr($url['path'], 1));
-		if (file_exists($filePath) && is_file($filePath)) {
-			$extension = pathinfo($filePath, PATHINFO_EXTENSION);
-			if ($extension !== 'php') {
-				/** @noinspection PhpComposerExtensionStubsInspection */
-				$mime = match ($extension) {
-					'css' => 'text/css',
-					'scss' => 'text/x-scss',
-					'sass' => 'text/x-sass',
-					'csv' => 'text/csv',
-					'css.map', 'js.map', 'map', 'json' => 'application/json',
-					'js' => 'text/javascript',
-					default => mime_content_type($filePath),
-				};
-				header('Content-Type: '.$mime);
-				exit(file_get_contents($filePath));
+		$path = (string) parse_url($query, PHP_URL_PATH);
+		// The URI path and the `p` parameter both end up here: only a public file is sent, whichever named it
+		$file = StaticFile::find($path);
+		if ($file !== null) {
+			foreach (StaticFile::headers($file) as $name => $value) {
+				header($name.': '.$value);
 			}
+			exit(file_get_contents($file));
 		}
-		$this->parseArrayQuery(array_filter(explode('/', $url['path'] ?? ''), static function($a) {
+		$this->parseArrayQuery(array_filter(explode('/', $path), static function($a) {
 			return !empty($a);
 		}));
 	}
