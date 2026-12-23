@@ -2,7 +2,7 @@
   "name": "lsr/request",
   "license": "MIT",
   "description": "Laser framework core - Requests.",
-  "version": "0.3.13",
+  "version": "0.3.14",
   "repositories": [
     {
       "type": "composer",
