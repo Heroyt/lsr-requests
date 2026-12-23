@@ -49,6 +49,11 @@ class Request implements RequestInterface
 	public function getStaticFileMime(): string {
 		$path = $this->getUri()->getPath();
 		$filePath = urldecode(ROOT . substr($path, 1));
+		$type = StaticFile::mimeType($filePath);
+		if ($type !== null) {
+			return $type;
+		}
+
 		$extension = pathinfo($filePath, PATHINFO_EXTENSION);
 
 		/** @noinspection PhpComposerExtensionStubsInspection */
@@ -141,16 +146,16 @@ class Request implements RequestInterface
 	}
 
 	public function isStaticFile(): bool {
-		$path = $this->getUri()->getPath();
-		// @phpstan-ignore-next-line
-		$filePath = urldecode(ROOT . substr($path, 1));
-		if (file_exists($filePath) && is_file($filePath)) {
-			$extension = pathinfo($filePath, PATHINFO_EXTENSION);
-			if ($extension !== 'php') {
-				return true;
-			}
-		}
-		return false;
+		return $this->getStaticFilePath() !== null;
+	}
+
+	/**
+	 * Real path of the public file the request asks for, null when it does not name one
+	 *
+	 * @return non-empty-string|null
+	 */
+	public function getStaticFilePath(): ?string {
+		return StaticFile::find($this->getUri()->getPath());
 	}
 
 	/**
