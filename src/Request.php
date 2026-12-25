@@ -110,8 +110,9 @@ class Request implements RequestInterface
             $uri = $this->psrRequest->getUri();
             $query = $uri->getPath();
 
-            // If the request is made to a PHP file, get the query data from GET params
-            if (str_ends_with($query, '.php')) {
+            // The front controller takes the path from its `p` parameter (`/index.php?p[]=users&p[]=1`), as on a server without
+            // URL rewriting. Any other PHP file is a path like any other, which the router does not know: not the homepage.
+            if ($query === '/index.php') {
                 /** @var string[] $query */
                 $query = $this->psrRequest->getQueryParams()['p'] ?? [];
             }
