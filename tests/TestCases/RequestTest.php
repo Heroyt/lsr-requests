@@ -453,6 +453,29 @@ class RequestTest extends TestCase
         self::assertEquals($expectedPath, $path);
     }
 
+    /**
+     * @return Generator<string, array{string, string[]}>
+     */
+    public static function getPhpFilePaths(): Generator {
+        yield 'the front controller with the path in p' => ['/index.php?p[]=test&p[]=post', ['test', 'post']];
+        yield 'the front controller alone' => ['/index.php', []];
+        yield 'another PHP file' => ['/phpinfo.php', ['phpinfo.php']];
+        yield 'another PHP file with p' => ['/xleetshell.php?p[]=admin', ['xleetshell.php']];
+        yield 'a PHP file in a directory' => ['/wp-admin/install.php', ['wp-admin', 'install.php']];
+        yield 'an index.php in a directory' => ['/wp/index.php?p[]=test', ['wp', 'index.php']];
+    }
+
+    /**
+     * Only the front controller takes its path from `p`: any other PHP file is a path of its own, which a router does not know,
+     * so it is not the homepage.
+     *
+     * @param string[] $expectedPath
+     */
+    #[DataProvider('getPhpFilePaths')]
+    public function test_path_of_a_php_file(string $uri, array $expectedPath): void {
+        self::assertSame($expectedPath, Request::create('GET', $uri)->getPath());
+    }
+
     #[DataProvider('getDummyRequests')]
     public function test_server_params(ServerRequestInterface $psrRequest, array $data, array $expectedPath): void {
         $request = new Request($psrRequest);
